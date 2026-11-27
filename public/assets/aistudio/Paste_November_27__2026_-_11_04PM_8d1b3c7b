@@ -1,0 +1,926 @@
+# Build a Premium Native Android AI Mind Space Application
+
+## 1. Mission
+
+Act as a principal Kotlin Android engineer, system integration specialist, AI engineer, UI/UX designer, motion designer and DevOps engineer.
+
+Build a complete standalone Android application inspired by OPPO's ColorOS AI Mind Space, available across Android manufacturers.
+
+The application should allow users to capture information from anywhere on their device, automatically understand and organise it using offline AI, and retrieve it through intelligent search and conversational interactions.
+
+The application must feel like a premium native operating-system feature, not an ordinary third-party application.
+
+The highest priorities are:
+
+- Exceptional visual aesthetics and UI/UX.
+- Extremely smooth animations.
+- Native Android system integration.
+- Offline-first AI intelligence.
+- Zero mandatory recurring API costs.
+- Responsive layouts across all screen sizes.
+- Automated GitHub releases.
+- Fully functional in-app updates.
+- Privacy, reliability and performance.
+
+Build the actual application. Do not stop at a prototype, implementation plan or architectural proposal.
+
+## 2. Mandatory Native Kotlin Technology Stack
+
+The application must be developed using native Android technologies.
+
+### Required
+
+- Kotlin as the primary programming language.
+- Jetpack Compose for application UI.
+- Kotlin DSL for Gradle build configuration.
+- Material 3 and Material 3 Adaptive.
+- Kotlin Coroutines and Flow.
+- AndroidX Lifecycle and ViewModel.
+- Navigation Compose.
+- Room with KSP.
+- DataStore.
+- WorkManager.
+- Android AccessibilityService.
+- Android WindowManager.
+- Native Android graphics and Compose Canvas.
+- AGSL RuntimeShader where supported.
+- Google ML Kit for offline OCR.
+- LiteRT, ONNX Runtime or llama.cpp for local AI inference.
+- Coil for efficient image loading.
+- GitHub Actions for CI/CD.
+- GitHub Releases for APK distribution.
+
+Use native Android Views where they provide a meaningful advantage for system overlays or specialised graphics rendering.
+
+Native C/C++ libraries through JNI are permitted for AI inference or performance-critical functionality where necessary. Application logic, architecture and interfaces should remain Kotlin-first.
+
+### Strictly prohibited
+
+- Flutter.
+- Dart.
+- React Native.
+- Electron.
+- Ionic.
+- Capacitor.
+- WebView-based application interfaces.
+- HTML/CSS/JavaScript implementations of native application screens.
+- Kotlin Multiplatform unless explicitly requested.
+- Mandatory paid AI APIs.
+- Mandatory cloud infrastructure.
+- Fake AI functionality.
+- Placeholder or non-functional controls.
+
+Use the latest stable, mutually compatible Android dependencies and maintain versions through a Gradle version catalogue.
+
+Prefer Android 11 and above for full system-wide capture support.
+
+## 3. Engineering Principles
+
+- Inspect the repository before making changes.
+- Initialise a complete native Android project if the repository is empty.
+- Use a clean, pragmatic and maintainable architecture.
+- Follow unidirectional data flow.
+- Use immutable UI state and StateFlow.
+- Keep composables focused on rendering and interaction.
+- Separate UI, business logic, persistence, capture and AI processing.
+- Use structured concurrency.
+- Avoid unnecessary abstractions and excessive modularisation.
+- Prefer established open-source libraries over fragile custom implementations.
+- Compile and test regularly throughout development.
+- Resolve build errors immediately.
+- Make reasonable engineering decisions independently.
+- Do not repeatedly ask for confirmation.
+- Never claim unsupported or untested functionality is working.
+
+## 4. System-Wide Information Capture
+
+The capture experience is the application's signature feature.
+
+Implement a native Kotlin AccessibilityService that allows users to capture information while using other applications without opening the main application.
+
+Where permitted, capture:
+
+- Screenshots.
+- Visible accessibility text.
+- Application name and package.
+- Website URLs where exposed.
+- Relevant screen metadata.
+- Capture timestamps.
+
+Use AccessibilityService.takeScreenshot() on Android 11 and above.
+
+Combine screenshot OCR with available accessibility-node information to improve extraction accuracy.
+
+Perform captures only after explicit user-triggered actions.
+
+Never continuously monitor, secretly record or collect screen content.
+
+Respect protected windows, FLAG_SECURE, sensitive accessibility content and DRM restrictions.
+
+### Global capture gestures
+
+Investigate the best possible native implementation of:
+
+- Three-finger swipe.
+- Three-finger tap.
+- Multi-finger accessibility gestures.
+- Configurable edge-swipe gestures.
+- Physical volume-button shortcuts.
+- Floating capture button.
+- Quick Settings capture tile.
+- Android accessibility shortcut.
+- Native Android share-sheet integration.
+- Screenshot and image import.
+
+Prioritise a seamless OPPO-like experience.
+
+However, do not enable touch exploration silently or interfere with normal touchscreen interactions.
+
+If unrestricted three-finger gestures are not possible through public Android APIs, clearly explain the limitation and implement reliable alternatives.
+
+Edge gesture overlays must occupy only the necessary touch region and must not unnecessarily intercept underlying application interactions.
+
+Provide configurable gesture sensitivity, activation zones, trigger selection and shortcut placement.
+
+Do not require root, ADB or Shizuku for essential functionality.
+
+## 5. Premium System-Wide Capture Animation
+
+Give this feature substantial engineering and design attention.
+
+Create an original, visually stunning capture animation that appears directly over the currently active application.
+
+Use TYPE_ACCESSIBILITY_OVERLAY, WindowManager and appropriate native Android rendering APIs.
+
+The animation should feel as polished as a flagship Android operating-system feature.
+
+### Animation sequence
+
+1. User performs the configured capture gesture.
+2. Provide immediate subtle haptic feedback.
+3. Capture the original screen.
+4. A luminous aurora flows around the display edges.
+5. The captured content transforms into an elegant floating memory preview.
+6. The preview smoothly shrinks or dissolves into a compact confirmation.
+7. The animation disappears without interrupting the user's current application.
+8. OCR and AI processing continue asynchronously.
+
+### Visual requirements
+
+- Organic aurora gradients.
+- Multidirectional colour movement.
+- Fluid colour blending.
+- Soft luminous edges.
+- Frosted-glass effects.
+- Natural depth and shadows.
+- Spring-based transformations.
+- Refined particles where appropriate.
+- Smooth opacity transitions.
+- Premium haptics.
+- Beautiful animated save confirmations.
+
+Avoid cheap rainbow borders, excessive particles, abrupt transitions and repetitive linear gradient movement.
+
+Use original visual assets rather than copying proprietary OPPO assets.
+
+### Native rendering implementation
+
+Evaluate:
+
+- AGSL RuntimeShader on Android 13 and above.
+- Hardware-accelerated Android Canvas.
+- Compose Canvas.
+- RenderEffect.
+- Choreographer.
+- Native Android animation APIs.
+- Spring-based Compose animations.
+- GraphicsLayer transformations.
+
+Implement the most efficient rendering approach.
+
+Where real cross-window blur is unavailable, use an appropriately blurred captured bitmap or another visually coherent fallback.
+
+Do not pretend that applying Compose blur to a transparent overlay blurs the underlying application.
+
+### Performance requirements
+
+- Support 60 Hz, 90 Hz and 120 Hz displays.
+- Avoid unnecessary per-frame object allocations.
+- Avoid repeated bitmap decoding.
+- Cache shader resources.
+- Never run OCR or AI inference on the main thread.
+- Keep capture animation independent of AI processing.
+- Respect reduced-motion preferences.
+- Support landscape, display cutouts and rounded corners.
+- Clean up every overlay reliably.
+- Prevent overlays from blocking normal touchscreen interactions.
+- Provide efficient fallbacks for weaker devices.
+
+Allow users to customise capture animation style, intensity, duration and haptics.
+
+## 6. Offline AI Architecture
+
+Build a genuinely intelligent memory system without requiring paid APIs.
+
+Implement a layered AI architecture that remains useful on devices with limited RAM and processing power.
+
+### Default lightweight intelligence
+
+Available without downloading a large language model:
+
+- Offline OCR.
+- Automatic title generation.
+- Keyword extraction.
+- Content classification.
+- Date and time recognition.
+- Duplicate detection.
+- Full-text search.
+- Basic automatic collections.
+- Related-memory discovery.
+- Lightweight semantic embeddings where supported.
+
+Use bundled ML Kit OCR models where practical to ensure offline availability.
+
+### Advanced local AI
+
+Support optional downloadable language models.
+
+Evaluate suitable, appropriately licensed models such as:
+
+- Gemma.
+- Qwen.
+- Lightweight sentence-transformer models.
+- MiniLM.
+- Other efficient mobile-compatible models.
+
+Use LiteRT, ONNX Runtime or llama.cpp according to actual model compatibility and performance.
+
+Implement native Kotlin interfaces around the inference engine.
+
+Advanced AI functionality should include:
+
+- Intelligent summaries.
+- Automatic categorisation.
+- Natural-language search.
+- Conversational memory retrieval.
+- Information extraction.
+- Contextual suggestions.
+- Related-memory connections.
+- Task and event recognition.
+
+Use retrieval-augmented generation for conversational interactions.
+
+AI answers must reference original saved memories and clearly distinguish retrieved information from generated conclusions.
+
+Do not fabricate information.
+
+### Model manager
+
+Implement:
+
+- Model selection.
+- Optional model downloads.
+- Real download progress.
+- Download cancellation and retry.
+- SHA-256 integrity verification.
+- Storage requirements.
+- Device compatibility checks.
+- RAM-aware recommendations.
+- Model deletion.
+- Inference cancellation.
+- Clear offline availability indicators.
+
+Do not bundle multi-gigabyte models inside the APK.
+
+Ensure that the application remains useful without a downloaded language model.
+
+## 7. Premium Visual Design System
+
+UI/UX is a first-class requirement.
+
+Do not simply use default Material 3 components throughout the application.
+
+Build a distinctive, carefully crafted native Compose design system.
+
+### Design direction
+
+Combine the sophistication of modern flagship Android operating systems with the simplicity of premium productivity applications.
+
+The visual identity should feature:
+
+- Minimal and sophisticated layouts.
+- Beautiful typography.
+- Carefully balanced spacing.
+- Soft translucent surfaces.
+- Tasteful glassmorphism.
+- Organic aurora gradients.
+- Refined elevation and depth.
+- High-quality iconography.
+- Excellent readability.
+- Beautiful light and dark themes.
+- Edge-to-edge interfaces.
+- Thoughtfully designed empty states.
+- Subtle animated visual details.
+
+Avoid:
+
+- Generic Material 3 template appearance.
+- Excessive rounded cards.
+- Unnecessary borders.
+- Oversized headers.
+- Excessive padding.
+- Random colours.
+- Overcrowded layouts.
+- Cheap-looking gradients.
+- Unnecessary decorative elements.
+
+Create reusable Kotlin Compose components and centralised design tokens for:
+
+- Typography.
+- Colour.
+- Spacing.
+- Shapes.
+- Elevation.
+- Motion.
+- Iconography.
+- Interaction states.
+
+Every screen should feel like part of the same carefully designed application.
+
+## 8. Native Bottom Navigation
+
+Implement a premium, persistent bottom navigation bar on compact devices.
+
+Primary destinations:
+
+1. Home.
+2. Collections.
+3. Search.
+4. Ask AI.
+
+Place settings in an appropriate secondary destination.
+
+The navigation bar should feature:
+
+- Fluid animated selection indicators.
+- Smooth icon and label transitions.
+- Subtle haptics.
+- Refined active-state styling.
+- Proper system navigation insets.
+- Predictive back compatibility.
+- Independent navigation-state preservation.
+- No content jumping.
+- No unnecessary screen reconstruction.
+
+Consider tasteful translucent surfaces and subtle blur where technically appropriate.
+
+Keep the navigation compact, functional and visually sophisticated.
+
+Use Navigation Compose and adaptive navigation patterns.
+
+On tablets and expanded displays, adapt the bottom navigation into a navigation rail or another appropriate layout.
+
+## 9. Home Screen and Memory Feed
+
+Create a visually engaging home screen that presents saved information intelligently.
+
+Include:
+
+- Recent memories.
+- Smart collection suggestions.
+- Quick capture actions.
+- Contextual recommendations.
+- Favourites.
+- Search entry point.
+- AI processing status.
+- Related memories.
+
+Support different memory types:
+
+- Screenshots.
+- Articles.
+- Websites.
+- Text snippets.
+- Images.
+- Documents.
+- Shared content.
+
+Design memory previews according to content type instead of forcing every memory into an identical card.
+
+Each memory should support:
+
+- Viewing original content.
+- Editing titles and summaries.
+- Sharing.
+- Moving between collections.
+- Favouriting.
+- Deletion with undo.
+- Multi-selection.
+- Related-memory navigation.
+
+Use shared-element transitions between memory previews and detail screens where appropriate.
+
+## 10. Smart Collections
+
+Automatically organise captured information into meaningful collections.
+
+Examples:
+
+- Study materials.
+- Research.
+- Shopping.
+- Travel.
+- Recipes.
+- Ideas.
+- Work.
+- Important information.
+
+Avoid requiring users to manually tag every memory.
+
+Support:
+
+- Automatic collection suggestions.
+- Custom collections.
+- Collection renaming.
+- Collection merging.
+- Moving memories.
+- Collection deletion.
+- Multi-selection.
+- Correcting AI classifications.
+
+Create visually attractive collection covers using existing memory content or lightweight native visual treatments.
+
+## 11. Intelligent Search
+
+Implement a hybrid local search engine using:
+
+- Room and SQLite full-text search.
+- Semantic vector search.
+- OCR text indexing.
+- Metadata filtering.
+- Date filtering.
+- Application-source filtering.
+- Natural-language queries.
+
+Example searches:
+
+- “Find the article about investing I saved last week.”
+- “Show me the shoes I was looking at yesterday.”
+- “Find my saved accounting questions.”
+- “What was the address in that screenshot?”
+
+Search must be fast, responsive, debounced and cancellable.
+
+Provide highlighted matches, relevant previews and direct access to original memories.
+
+Ordinary search must not require a large language model.
+
+## 12. Ask AI Screen
+
+Create a polished conversational interface for interacting with saved memories.
+
+Include:
+
+- Streaming AI responses where supported.
+- Suggested questions.
+- Referenced memory cards.
+- Conversation history.
+- Inference cancellation.
+- Clear processing indicators.
+- Error recovery.
+- Model availability information.
+
+Keep the experience native and visually consistent with the rest of the application.
+
+When no advanced model is installed, provide useful retrieval-based functionality and explain which advanced features require a model.
+
+Never display simulated AI responses as real results.
+
+## 13. Responsive Layouts Across All Screen Sizes
+
+Support:
+
+- Small Android phones.
+- Standard phones.
+- Large phones.
+- Foldables.
+- Compact tablets.
+- Large tablets.
+- Landscape orientation.
+- Split-screen mode.
+- Resizable Android windows.
+
+Use Material 3 Adaptive, WindowSizeClass and appropriate Compose adaptive layouts.
+
+Do not hard-code layouts for specific devices.
+
+On larger screens, implement:
+
+- Navigation rails.
+- Adaptive memory grids.
+- List-detail layouts.
+- Collection sidebars.
+- Search results alongside memory details.
+- AI conversations alongside referenced memories.
+
+Support keyboard, mouse and trackpad interactions where appropriate.
+
+Handle different screen densities, font sizes, display scaling, accessibility settings, foldable postures and system insets.
+
+Do not simply stretch the phone interface across a tablet screen.
+
+## 14. Motion Design and Performance
+
+Motion design must receive the same attention as functional engineering.
+
+Implement carefully designed native Compose animations for:
+
+- Screen transitions.
+- Shared-element transitions.
+- Navigation selection.
+- Memory card expansion.
+- Collection opening.
+- Search activation.
+- Bottom sheets.
+- Dialogs.
+- Loading states.
+- Selection mode.
+- Item insertion and deletion.
+- Theme changes.
+- AI processing.
+- Gesture interactions.
+
+Use appropriate Compose animation APIs, including AnimatedContent, AnimatedVisibility, updateTransition, Animatable, graphicsLayer and spring-based animation specifications.
+
+Use consistent motion durations and curves throughout the application.
+
+Avoid animations that unnecessarily delay user actions.
+
+### Performance engineering
+
+- Minimise unnecessary recompositions.
+- Use stable and immutable UI state.
+- Use stable keys in lazy layouts.
+- Cache expensive calculations.
+- Avoid unnecessary layout passes.
+- Optimise image decoding and thumbnail generation.
+- Keep database and AI operations off the main thread.
+- Avoid unnecessary background services.
+- Prevent memory leaks.
+- Optimise cold and warm startup.
+- Implement Baseline Profiles where appropriate.
+- Use Macrobenchmark.
+- Investigate JankStats and frame-timing tools.
+- Test large memory collections.
+- Profile memory usage.
+- Profile capture overlay rendering.
+
+Target smooth rendering within the device's refresh-rate capabilities.
+
+Do not claim guaranteed 120 FPS without actual measurements.
+
+## 15. Settings and Personalisation
+
+Create a polished, well-organised settings interface.
+
+Include:
+
+- Accessibility service status.
+- Capture permission management.
+- Capture trigger configuration.
+- Gesture sensitivity.
+- Animation style and intensity.
+- Haptic preferences.
+- Light, dark and system themes.
+- Optional dynamic colours.
+- AI model management.
+- Storage management.
+- Application capture exclusions.
+- Privacy controls.
+- Local backup and restore.
+- App update settings.
+- Version information.
+- Open-source licences.
+
+Persist settings using DataStore.
+
+Ensure settings survive process death, restarts and application updates.
+
+## 16. Privacy and Security
+
+The application must be privacy-first.
+
+- Store memories locally by default.
+- Never transmit captured information without explicit consent.
+- Do not implement hidden tracking or analytics.
+- Clearly explain accessibility permissions.
+- Allow users to disable capture immediately.
+- Respect secure and protected content.
+- Keep sensitive information out of logs.
+- Use scoped storage.
+- Use Android Keystore where appropriate.
+- Provide permanent memory deletion.
+- Consider optional biometric protection.
+- Provide configurable application exclusions.
+
+Prepare accurate privacy documentation and accessibility permission disclosures.
+
+Do not falsely classify the application as a disability-support tool.
+
+Comply with applicable Android platform restrictions and Google Play policies if Play Store distribution is pursued.
+
+## 17. Automated GitHub CI/CD
+
+This is mandatory.
+
+Implement GitHub Actions workflows that automatically build, validate and publish downloadable APKs.
+
+The objective is that every successful code push to the main branch automatically generates a new application release.
+
+Users should never need to manually compile the application.
+
+### Continuous integration
+
+For relevant pushes and pull requests:
+
+- Configure the correct JDK.
+- Configure Android SDK dependencies.
+- Validate the Gradle wrapper.
+- Cache Gradle dependencies.
+- Compile Kotlin source code.
+- Run unit tests.
+- Run Android lint.
+- Run relevant static analysis.
+- Build APK artifacts.
+- Upload build artifacts.
+- Report failures clearly.
+
+### Automated release publishing
+
+For every successful push to main:
+
+1. Generate a unique, monotonically increasing versionCode.
+2. Generate a meaningful versionName.
+3. Build a signed release APK.
+4. Run required validation.
+5. Generate release notes from commit history.
+6. Generate SHA-256 checksums.
+7. Create a unique Git tag.
+8. Publish a GitHub Release.
+9. Attach the installable APK.
+10. Publish machine-readable update metadata.
+11. Include the source commit SHA and build information.
+
+Support manual workflow execution using workflow_dispatch.
+
+Prevent duplicate versions, release race conditions and workflow loops.
+
+Do not publish releases when required validation fails.
+
+Provide a universal APK for straightforward installation across supported devices.
+
+Optional ABI-specific APKs may also be published to reduce download size.
+
+### Release signing
+
+Use a persistent Android release-signing key.
+
+Store signing credentials in GitHub Actions Secrets.
+
+Never commit:
+
+- Keystore files.
+- Keystore passwords.
+- Signing passwords.
+- Private credentials.
+
+Every production release must use the same signing identity to preserve update compatibility.
+
+Document the one-time GitHub Secrets setup.
+
+If signing credentials are unavailable, produce clearly labelled development artifacts and explain the missing configuration.
+
+Do not publish incompatible debug-signed APKs as production releases.
+
+## 18. Native Kotlin In-App Update System
+
+Implement a fully functional updater for applications distributed through GitHub Releases.
+
+Do not depend on Google Play's in-app update API for sideloaded builds.
+
+Use native Kotlin networking, coroutines and Android installation APIs.
+
+### Update functionality
+
+- Check for updates on application launch with reasonable caching.
+- Provide manual update checks.
+- Compare installed versionCode with release metadata.
+- Detect compatible newer releases.
+- Display release notes.
+- Display APK download size.
+- Download the appropriate APK.
+- Show real download progress.
+- Support cancellation and retry.
+- Verify SHA-256 integrity.
+- Validate package identity.
+- Validate signing compatibility.
+- Launch the native Android installation flow.
+- Handle unknown-app installation permission.
+- Preserve existing application data.
+
+Use PackageInstaller or a secure FileProvider-based installation flow.
+
+Do not attempt to bypass Android's user-confirmation requirements.
+
+### Update metadata
+
+Publish structured release metadata containing:
+
+- versionCode.
+- versionName.
+- APK download URL.
+- APK size.
+- SHA-256 checksum.
+- Minimum Android version.
+- Supported architectures.
+- Release notes.
+- Source commit SHA.
+- Publication timestamp.
+
+Use Kotlin serialization or another appropriate native JSON parser.
+
+### Update UI
+
+Design a premium update interface with:
+
+- Elegant update availability sheet.
+- Clear changelog.
+- Smooth progress animations.
+- Download status.
+- Installation status.
+- Meaningful error messages.
+- Retry and cancellation controls.
+- Optional background update notifications.
+
+Do not repeatedly interrupt users with update prompts.
+
+Handle GitHub API rate limits, unavailable releases, network failures, corrupted APKs and insufficient storage.
+
+## 19. Reliability and Edge Cases
+
+Handle:
+
+- Accessibility permission revocation.
+- Accessibility service termination.
+- Device reboot.
+- Manufacturer-specific background restrictions.
+- Screen rotation during capture.
+- Rapid repeated captures.
+- Protected screens.
+- Screenshot API failures.
+- Empty OCR results.
+- Large screenshots.
+- Low-memory conditions.
+- Insufficient storage.
+- Interrupted AI model downloads.
+- AI inference cancellation.
+- Process death.
+- Database migrations.
+- Application updates.
+- Network unavailability.
+- Foldable posture changes.
+
+Ensure failed captures never leave invisible overlays blocking user interaction.
+
+Provide meaningful recovery actions rather than generic error messages.
+
+## 20. Testing and Quality Assurance
+
+Implement meaningful Kotlin unit tests and Android instrumentation tests.
+
+Test:
+
+- Memory persistence.
+- Database migrations.
+- Search ranking.
+- Duplicate detection.
+- Collection management.
+- Settings persistence.
+- AI model state.
+- Capture lifecycle.
+- Overlay cleanup.
+- Update metadata parsing.
+- Version comparison.
+- APK integrity verification.
+- Navigation state.
+- Responsive layouts.
+
+Use Compose UI testing where appropriate.
+
+Inspect actual rendered interfaces using emulators or available device tooling.
+
+Test representative phone, tablet and landscape configurations.
+
+Perform a dedicated visual polish pass covering:
+
+- Typography.
+- Alignment.
+- Spacing.
+- Contrast.
+- Motion continuity.
+- Navigation consistency.
+- Touch targets.
+- Light and dark themes.
+- Loading and empty states.
+
+Do not consider the UI complete simply because the Kotlin code compiles.
+
+## 21. Implementation Phases
+
+### Phase 1 — Native foundation
+
+Initialise the Kotlin Android project, configure Gradle, implement the architecture, design system and adaptive navigation.
+
+### Phase 2 — System integration
+
+Implement AccessibilityService, screenshot capture, gesture alternatives, Quick Settings tile and overlay infrastructure.
+
+### Phase 3 — Signature capture animation
+
+Implement the premium aurora animation, native graphics rendering, screenshot transformation and haptics.
+
+### Phase 4 — Memory engine
+
+Implement Room persistence, OCR, metadata extraction, content processing and duplicate detection.
+
+### Phase 5 — Main application
+
+Implement Home, Collections, Search, memory details and responsive layouts.
+
+### Phase 6 — Local AI
+
+Implement embeddings, local inference, model management and conversational memory retrieval.
+
+### Phase 7 — Settings and privacy
+
+Implement personalisation, accessibility onboarding, capture exclusions, backup and privacy controls.
+
+### Phase 8 — Distribution
+
+Implement automated GitHub releases, signing configuration and native in-app updates.
+
+### Phase 9 — Final polish
+
+Resolve bugs, optimise performance, test layouts, improve animations and validate the complete application.
+
+Build and test after each meaningful phase.
+
+Continue implementing rather than stopping after presenting a plan.
+
+If the full scope cannot be completed in one execution, prioritise a genuinely functional first release with system-wide capture, premium animations, offline OCR, memory persistence, search, responsive navigation and automated releases. Clearly document remaining work rather than introducing fake implementations.
+
+## 22. Final Deliverables
+
+Deliver:
+
+- Complete native Kotlin Android source code.
+- Jetpack Compose application.
+- Working system-wide capture service.
+- Premium native animation engine.
+- Offline OCR and memory processing.
+- Intelligent local search.
+- Optional local AI integration.
+- Responsive phone, tablet and foldable layouts.
+- Fully functional bottom navigation.
+- Automated GitHub Actions workflows.
+- Automated GitHub release publishing.
+- Native in-app updater.
+- Installable APK.
+- Project README.
+- Release-signing setup documentation.
+- Privacy and accessibility documentation.
+- Testing results.
+- Performance findings.
+- Known platform limitations.
+
+## 23. Definition of Done
+
+The application is complete when users can:
+
+1. Install the APK from GitHub.
+2. Configure capture permissions.
+3. Trigger a capture from another application.
+4. Experience a beautiful, fluid system-wide capture animation.
+5. Automatically extract and save captured information.
+6. Retrieve and organise saved memories.
+7. Search intelligently.
+8. Use supported offline AI functionality.
+9. Receive future GitHub releases through the in-app updater.
+
+The application must be genuinely native, Kotlin-first, visually exceptional, responsive, reliable and privacy-focused.
+
+Do not sacrifice visual craftsmanship for development speed. Do not sacrifice functionality for attractive mockups.
+
+Build an application that feels like a premium flagship Android system feature, with its own distinctive visual identity.
+
+**Give exceptional attention to smoothness, animations, UI aesthetics, native Kotlin engineering and actual working functionality throughout the entire project.**

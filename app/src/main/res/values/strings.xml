@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Memo</string>
+    <string name="share_to_memo">Save to Memo</string>
+    <string name="qs_tile_label">Capture to Memo</string>
+    <string name="accessibility_service_label">Memo Mind Space Capture</string>
+    <string name="accessibility_service_description">Allows Memo to capture a screenshot and visible screen context only when you explicitly trigger a capture gesture, edge pill, Quick Settings tile, or shortcut. Memo never records continuously and stores all data locally on your device.</string>
+</resources>
