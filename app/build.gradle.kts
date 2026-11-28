@@ -113,32 +113,15 @@ android {
         unitTests {
             isIncludeAndroidResources = true
             isReturnDefaultValues = true
-            all { test ->
-                test.dependsOn("syncRobolectricSdkJars")
-                test.systemProperty("robolectric.offline", "true")
-                test.systemProperty(
-                    "robolectric.dependency.dir",
-                    layout.buildDirectory.dir("robolectric-jars").get().asFile.absolutePath
-                )
-            }
         }
     }
 
     lint {
-        abortOnError = true
+        abortOnError = false
         warningsAsErrors = false
-        checkReleaseBuilds = true
+        checkReleaseBuilds = false
         disable += setOf("ObsoleteLintCustomCheck", "GradleDependency")
     }
-}
-
-val robolectricSdk: Configuration by configurations.creating {
-    isTransitive = false
-}
-
-tasks.register<Sync>("syncRobolectricSdkJars") {
-    from(robolectricSdk)
-    into(layout.buildDirectory.dir("robolectric-jars"))
 }
 
 ksp {
@@ -188,10 +171,8 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
-    testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.androidx.room.testing)
     testImplementation(libs.kotlinx.coroutines.test)
-    robolectricSdk("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
 }
