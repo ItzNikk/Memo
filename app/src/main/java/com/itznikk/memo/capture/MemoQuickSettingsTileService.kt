@@ -29,11 +29,11 @@ class MemoQuickSettingsTileService : TileService() {
         super.onClick()
         if (CaptureBridge.serviceConnected.value) {
             // Collapse Quick Settings panel smoothly and trigger capture once shade closes
+            val dummyIntent = Intent(this, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra(EXTRA_QS_CAPTURE, true)
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                val dummyIntent = Intent(this, MainActivity::class.java).apply {
-                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-                    putExtra(EXTRA_QS_CAPTURE, true)
-                }
                 val pi = PendingIntent.getActivity(
                     this,
                     1002,
@@ -43,10 +43,7 @@ class MemoQuickSettingsTileService : TileService() {
                 startActivityAndCollapse(pi)
             } else {
                 @Suppress("DEPRECATION")
-                sendBroadcast(Intent(Intent.ACTION_CLOSE_SYSTEM_DIALOGS))
-                Handler(Looper.getMainLooper()).postDelayed({
-                    CaptureBridge.requestCapture("quick_settings")
-                }, 420L)
+                startActivityAndCollapse(dummyIntent)
             }
         } else {
             val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
