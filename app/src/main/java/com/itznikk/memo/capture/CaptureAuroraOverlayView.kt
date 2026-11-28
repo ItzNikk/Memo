@@ -190,7 +190,7 @@ class CaptureAuroraOverlayView(
         drawConfirmationPill(canvas, w, h, progress)
     }
 
-    private fun drawEdgeAurora(canvas: Canvas, w: Int, h: Int, progress: Float, timeSec: Float) {
+    private fun drawEdgeAurora(canvas: Canvas, w: Float, h: Float, progress: Float, timeSec: Float) {
         val envelope = when {
             progress < 0.14f -> decelerate.getInterpolation(progress / 0.14f)
             progress > 0.72f -> (1f - ((progress - 0.72f) / 0.28f)).coerceIn(0f, 1f)
