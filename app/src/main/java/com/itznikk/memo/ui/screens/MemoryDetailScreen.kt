@@ -2,11 +2,8 @@ package com.itznikk.memo.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -32,14 +29,8 @@ import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Share
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -60,6 +51,10 @@ import coil3.compose.AsyncImage
 import com.itznikk.memo.domain.model.EntityKind
 import com.itznikk.memo.domain.model.MemoryCollection
 import com.itznikk.memo.domain.model.MemoryItem
+import com.itznikk.memo.ui.components.LiquidGlassButton
+import com.itznikk.memo.ui.components.LiquidGlassDialog
+import com.itznikk.memo.ui.components.LiquidGlassIconButton
+import com.itznikk.memo.ui.components.LiquidGlassTextField
 import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.MemoTagChip
 import com.itznikk.memo.ui.theme.LocalMemoColors
@@ -101,66 +96,82 @@ fun MemoryDetailScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(colors.canvas)
             .statusBarsPadding()
             .navigationBarsPadding()
             .verticalScroll(rememberScrollState())
             .padding(horizontal = MemoSpacing.md, vertical = MemoSpacing.sm)
     ) {
-        // Top Action Bar
+        // Liquid Glass Top Action Bar
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             if (showBackButton) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = colors.textPrimary)
-                }
+                LiquidGlassIconButton(
+                    onClick = onBack,
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Back"
+                )
             } else {
                 Spacer(modifier = Modifier.width(8.dp))
             }
 
-            Row {
-                IconButton(onClick = onToggleFavorite) {
-                    Icon(
-                        imageVector = if (memory.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                        contentDescription = "Favorite",
-                        tint = if (memory.isFavorite) colors.auroraRose else colors.textPrimary
-                    )
-                }
-                IconButton(onClick = { showEditDialog = true }) {
-                    Icon(Icons.Rounded.Edit, contentDescription = "Edit title and summary", tint = colors.textPrimary)
-                }
-                IconButton(onClick = { showMoveSheet = true }) {
-                    Icon(Icons.Rounded.DriveFileMove, contentDescription = "Move collection", tint = colors.textPrimary)
-                }
-                IconButton(onClick = {
-                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                        val imgFile = memory.imagePath?.let { File(it) }?.takeIf { it.exists() }
-                        if (imgFile != null) {
-                            val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imgFile)
-                            type = "image/jpeg"
-                            putExtra(Intent.EXTRA_STREAM, uri)
-                            putExtra(Intent.EXTRA_TEXT, "${memory.title}\n\n${memory.summary}")
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        } else {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_SUBJECT, memory.title)
-                            putExtra(Intent.EXTRA_TEXT, "${memory.title}\n\n${memory.combinedSearchText}")
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                LiquidGlassIconButton(
+                    onClick = onToggleFavorite,
+                    icon = if (memory.isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
+                    contentDescription = "Favorite",
+                    tint = if (memory.isFavorite) colors.auroraRose else colors.textPrimary,
+                    accent = if (memory.isFavorite) colors.auroraRose else null,
+                    size = 38.dp
+                )
+                LiquidGlassIconButton(
+                    onClick = { showEditDialog = true },
+                    icon = Icons.Rounded.Edit,
+                    contentDescription = "Edit title and summary",
+                    size = 38.dp
+                )
+                LiquidGlassIconButton(
+                    onClick = { showMoveSheet = true },
+                    icon = Icons.Rounded.DriveFileMove,
+                    contentDescription = "Move collection",
+                    size = 38.dp
+                )
+                LiquidGlassIconButton(
+                    onClick = {
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            val imgFile = memory.imagePath?.let { File(it) }?.takeIf { it.exists() }
+                            if (imgFile != null) {
+                                val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", imgFile)
+                                type = "image/jpeg"
+                                putExtra(Intent.EXTRA_STREAM, uri)
+                                putExtra(Intent.EXTRA_TEXT, "${memory.title}\n\n${memory.summary}")
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            } else {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, memory.title)
+                                putExtra(Intent.EXTRA_TEXT, "${memory.title}\n\n${memory.combinedSearchText}")
+                            }
                         }
-                    }
-                    context.startActivity(Intent.createChooser(shareIntent, "Share memory"))
-                }) {
-                    Icon(Icons.Rounded.Share, contentDescription = "Share", tint = colors.textPrimary)
-                }
-                IconButton(onClick = onDelete) {
-                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete", tint = colors.danger)
-                }
+                        context.startActivity(Intent.createChooser(shareIntent, "Share memory"))
+                    },
+                    icon = Icons.Rounded.Share,
+                    contentDescription = "Share",
+                    size = 38.dp
+                )
+                LiquidGlassIconButton(
+                    onClick = onDelete,
+                    icon = Icons.Rounded.DeleteOutline,
+                    contentDescription = "Delete",
+                    tint = colors.danger,
+                    accent = colors.danger,
+                    size = 38.dp
+                )
             }
         }
 
-        Spacer(modifier = Modifier.height(6.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         // Metadata pills
         FlowRow(
@@ -191,11 +202,12 @@ fun MemoryDetailScreen(
         )
 
         if (!memory.sourceUrl.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(10.dp))
-            Surface(
+            Spacer(modifier = Modifier.height(12.dp))
+            MemoGlassSurface(
                 shape = MemoShapes.compact,
-                color = colors.surfaceElevated,
-                border = BorderStroke(0.8.dp, colors.auroraBlue.copy(alpha = 0.35f)),
+                elevated = true,
+                accentTint = colors.auroraBlue,
+                borderColor = colors.auroraBlue.copy(alpha = 0.50f),
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MemoShapes.compact)
@@ -206,7 +218,9 @@ fun MemoryDetailScreen(
                     }
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
@@ -225,7 +239,7 @@ fun MemoryDetailScreen(
         val imgFile = memory.imagePath?.let { File(it) }?.takeIf { it.exists() }
         if (imgFile != null) {
             Spacer(modifier = Modifier.height(MemoSpacing.md))
-            MemoGlassSurface(shape = MemoShapes.card) {
+            MemoGlassSurface(shape = MemoShapes.card, elevated = true) {
                 AsyncImage(
                     model = imgFile,
                     contentDescription = memory.title,
@@ -239,7 +253,7 @@ fun MemoryDetailScreen(
 
         if (memory.summary.isNotBlank()) {
             Spacer(modifier = Modifier.height(MemoSpacing.md))
-            MemoGlassSurface(elevated = true) {
+            MemoGlassSurface(elevated = true, accentTint = colors.auroraMint) {
                 Column(modifier = Modifier.padding(MemoSpacing.md)) {
                     Text(
                         text = "Summary",
@@ -300,12 +314,13 @@ fun MemoryDetailScreen(
                             style = MaterialTheme.typography.labelLarge,
                             color = colors.textSecondary
                         )
-                        IconButton(
+                        LiquidGlassIconButton(
                             onClick = { clipboard.setText(AnnotatedString(fullText)) },
-                            modifier = Modifier.size(30.dp)
-                        ) {
-                            Icon(Icons.Rounded.ContentCopy, contentDescription = "Copy text", tint = colors.textSecondary, modifier = Modifier.size(16.dp))
-                        }
+                            icon = Icons.Rounded.ContentCopy,
+                            contentDescription = "Copy text",
+                            tint = colors.textSecondary,
+                            size = 34.dp
+                        )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
@@ -361,23 +376,22 @@ fun MemoryDetailScreen(
     if (showEditDialog) {
         var editTitle by remember(memory.id) { mutableStateOf(memory.title) }
         var editSummary by remember(memory.id) { mutableStateOf(memory.summary) }
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showEditDialog = false },
-            containerColor = colors.surface,
             title = { Text("Edit Memory") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
+                    LiquidGlassTextField(
                         value = editTitle,
                         onValueChange = { editTitle = it },
-                        label = { Text("Title") },
+                        label = "Title",
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
+                    LiquidGlassTextField(
                         value = editSummary,
                         onValueChange = { editSummary = it },
-                        label = { Text("Summary") },
+                        label = "Summary",
                         minLines = 3,
                         maxLines = 6,
                         modifier = Modifier.fillMaxWidth()
@@ -385,13 +399,14 @@ fun MemoryDetailScreen(
                 }
             },
             confirmButton = {
-                Button(
+                LiquidGlassButton(
                     onClick = {
                         onUpdateTitleSummary(editTitle, editSummary)
                         showEditDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary, contentColor = colors.onAccentPrimary)
-                ) { Text("Save") }
+                    }
+                ) {
+                    Text("Save", style = MaterialTheme.typography.labelLarge, color = colors.onAccentPrimary)
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showEditDialog = false }) { Text("Cancel") }

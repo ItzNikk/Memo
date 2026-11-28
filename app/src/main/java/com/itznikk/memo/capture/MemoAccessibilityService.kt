@@ -294,7 +294,9 @@ class MemoAccessibilityService : AccessibilityService() {
                         edgeHandleView?.visibility = View.VISIBLE
                         floatingPillView?.visibility = View.VISIBLE
                         isCapturing.set(false)
-                        val msg = if (errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW) {
+                        val isSecureWindow = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
+                            errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                        val msg = if (isSecureWindow) {
                             "Protected window (FLAG_SECURE / DRM) cannot be captured."
                         } else {
                             "Screenshot capture failed (code $errorCode)."
@@ -579,12 +581,15 @@ class MemoAccessibilityService : AccessibilityService() {
     ) : View(context) {
         private val density = context.resources.displayMetrics.density
         private val bgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.argb(215, 16, 20, 34)
+            color = Color.argb(178, 18, 26, 46)
+        }
+        private val sheenPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.argb(64, 255, 255, 255)
         }
         private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
-            strokeWidth = 2f * density
-            color = Color.parseColor("#7CF7D4")
+            strokeWidth = 1.6f * density
+            color = Color.argb(215, 168, 245, 232)
         }
         private val centerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = Color.WHITE
@@ -600,8 +605,9 @@ class MemoAccessibilityService : AccessibilityService() {
             val cy = height * 0.5f
             val r = (minOf(width, height) * 0.5f) - 2f * density
             canvas.drawCircle(cx, cy, r, bgPaint)
-            canvas.drawCircle(cx, cy, r - 2f * density, ringPaint)
-            canvas.drawCircle(cx, cy, 5f * density, centerPaint)
+            canvas.drawCircle(cx - r * 0.16f, cy - r * 0.28f, r * 0.42f, sheenPaint)
+            canvas.drawCircle(cx, cy, r - 1.5f * density, ringPaint)
+            canvas.drawCircle(cx, cy, 4.8f * density, centerPaint)
         }
 
         @SuppressLint("ClickableViewAccessibility")

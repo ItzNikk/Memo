@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -23,14 +23,8 @@ import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderCopy
 import androidx.compose.material.icons.rounded.MergeType
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -47,7 +41,12 @@ import com.itznikk.memo.domain.model.MemoryCollection
 import com.itznikk.memo.domain.model.MemoryItem
 import com.itznikk.memo.ui.MemoMainUiState
 import com.itznikk.memo.ui.components.CollectionMosaicCard
+import com.itznikk.memo.ui.components.LiquidGlassButton
+import com.itznikk.memo.ui.components.LiquidGlassDialog
+import com.itznikk.memo.ui.components.LiquidGlassIconButton
+import com.itznikk.memo.ui.components.LiquidGlassTextField
 import com.itznikk.memo.ui.components.MemoEmptyState
+import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.MemoryPreviewCard
 import com.itznikk.memo.ui.theme.LocalMemoColors
 import com.itznikk.memo.ui.theme.MemoShapes
@@ -100,10 +99,16 @@ fun CollectionsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-                        IconButton(onClick = { onSelectCollection(null) }) {
-                            Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = colors.textPrimary)
-                        }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        LiquidGlassIconButton(
+                            onClick = { onSelectCollection(null) },
+                            icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                            contentDescription = "Back"
+                        )
                         Column {
                             Text(
                                 text = activeCollection.name,
@@ -117,17 +122,28 @@ fun CollectionsScreen(
                             )
                         }
                     }
-                    Row {
-                        IconButton(onClick = { showRenameDialog = activeCollection }) {
-                            Icon(Icons.Rounded.Edit, contentDescription = "Rename", tint = colors.textPrimary)
-                        }
-                        IconButton(onClick = { showMergeDialog = activeCollection }) {
-                            Icon(Icons.Rounded.MergeType, contentDescription = "Merge collection", tint = colors.textPrimary)
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        LiquidGlassIconButton(
+                            onClick = { showRenameDialog = activeCollection },
+                            icon = Icons.Rounded.Edit,
+                            contentDescription = "Rename",
+                            size = 38.dp
+                        )
+                        LiquidGlassIconButton(
+                            onClick = { showMergeDialog = activeCollection },
+                            icon = Icons.Rounded.MergeType,
+                            contentDescription = "Merge collection",
+                            size = 38.dp
+                        )
                         if (!activeCollection.isSystem) {
-                            IconButton(onClick = { onDeleteCollection(activeCollection.id) }) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete collection", tint = colors.danger)
-                            }
+                            LiquidGlassIconButton(
+                                onClick = { onDeleteCollection(activeCollection.id) },
+                                icon = Icons.Rounded.DeleteOutline,
+                                contentDescription = "Delete collection",
+                                tint = colors.danger,
+                                accent = colors.danger,
+                                size = 38.dp
+                            )
                         }
                     }
                 }
@@ -192,25 +208,19 @@ fun CollectionsScreen(
                             color = colors.textSecondary
                         )
                     }
-                    Surface(
-                        shape = MemoShapes.pill,
-                        color = colors.accentPrimary,
-                        modifier = Modifier
-                            .clip(MemoShapes.pill)
-                            .clickable { showCreateDialog = true }
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Rounded.Add, contentDescription = null, tint = colors.onAccentPrimary)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = "New",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = colors.onAccentPrimary
-                            )
-                        }
+                    LiquidGlassButton(onClick = { showCreateDialog = true }) {
+                        Icon(
+                            Icons.Rounded.Add,
+                            contentDescription = null,
+                            tint = colors.onAccentPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = "New",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onAccentPrimary
+                        )
                     }
                 }
             }
@@ -228,39 +238,39 @@ fun CollectionsScreen(
         var name by remember { mutableStateOf("") }
         var desc by remember { mutableStateOf("") }
         val palette = listOf(0xFF7CF7D4L, 0xFF63B3FFL, 0xFFB88BFFL, 0xFFFF9A62L, 0xFFF5A6E6L)
-        var chosenColor by remember { mutableStateOf(palette.first()) }
+        val chosenColor = remember { palette.first() }
 
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showCreateDialog = false },
-            containerColor = colors.surface,
             title = { Text("Create Collection") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(
+                    LiquidGlassTextField(
                         value = name,
                         onValueChange = { name = it },
-                        label = { Text("Collection name") },
+                        label = "Collection name",
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    OutlinedTextField(
+                    LiquidGlassTextField(
                         value = desc,
                         onValueChange = { desc = it },
-                        label = { Text("Description (optional)") },
+                        label = "Description (optional)",
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }
             },
             confirmButton = {
-                Button(
+                LiquidGlassButton(
                     onClick = {
                         onCreateCollection(name, desc, chosenColor)
                         showCreateDialog = false
                     },
-                    enabled = name.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary, contentColor = colors.onAccentPrimary)
-                ) { Text("Create") }
+                    enabled = name.isNotBlank()
+                ) {
+                    Text("Create", style = MaterialTheme.typography.labelLarge, color = colors.onAccentPrimary)
+                }
             },
             dismissButton = {
                 TextButton(onClick = { showCreateDialog = false }) { Text("Cancel") }
@@ -271,25 +281,37 @@ fun CollectionsScreen(
     showRenameDialog?.let { target ->
         var name by remember(target.id) { mutableStateOf(target.name) }
         var desc by remember(target.id) { mutableStateOf(target.description) }
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showRenameDialog = null },
-            containerColor = colors.surface,
             title = { Text("Rename Collection") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") }, singleLine = true)
-                    OutlinedTextField(value = desc, onValueChange = { desc = it }, label = { Text("Description") }, singleLine = true)
+                    LiquidGlassTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = "Name",
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    LiquidGlassTextField(
+                        value = desc,
+                        onValueChange = { desc = it },
+                        label = "Description",
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             },
             confirmButton = {
-                Button(
+                LiquidGlassButton(
                     onClick = {
                         onRenameCollection(target.id, name, desc)
                         showRenameDialog = null
                     },
-                    enabled = name.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary, contentColor = colors.onAccentPrimary)
-                ) { Text("Save") }
+                    enabled = name.isNotBlank()
+                ) {
+                    Text("Save", style = MaterialTheme.typography.labelLarge, color = colors.onAccentPrimary)
+                }
             },
             dismissButton = { TextButton(onClick = { showRenameDialog = null }) { Text("Cancel") } }
         )
@@ -297,16 +319,15 @@ fun CollectionsScreen(
 
     showMergeDialog?.let { source ->
         val targets = uiState.collections.filter { it.id != source.id }
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showMergeDialog = null },
-            containerColor = colors.surface,
             title = { Text("Merge \"${source.name}\" into...") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     targets.forEach { target ->
-                        Surface(
+                        MemoGlassSurface(
                             shape = MemoShapes.compact,
-                            color = colors.surfaceElevated,
+                            elevated = true,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(MemoShapes.compact)

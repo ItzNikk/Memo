@@ -27,25 +27,18 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccessibilityNew
 import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -71,6 +64,10 @@ import com.itznikk.memo.domain.model.LocalModelKind
 import com.itznikk.memo.domain.model.LocalModelStatus
 import com.itznikk.memo.domain.model.ModelInstallState
 import com.itznikk.memo.ui.MemoMainUiState
+import com.itznikk.memo.ui.components.LiquidGlassBottomSheet
+import com.itznikk.memo.ui.components.LiquidGlassButton
+import com.itznikk.memo.ui.components.LiquidGlassDialog
+import com.itznikk.memo.ui.components.LiquidGlassIconButton
 import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.MemoTagChip
 import com.itznikk.memo.ui.theme.LocalMemoColors
@@ -79,6 +76,7 @@ import com.itznikk.memo.ui.theme.MemoSpacing
 import com.itznikk.memo.update.GitHubUpdateManager
 import com.itznikk.memo.update.ReleaseUpdateMetadata
 import com.itznikk.memo.update.UpdateUiState
+import java.util.Locale
 import kotlin.math.roundToInt
 
 @Composable
@@ -135,12 +133,14 @@ fun SettingsScreen(
         item {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                IconButton(onClick = onBack) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = "Back", tint = colors.textPrimary)
-                }
-                Spacer(modifier = Modifier.width(4.dp))
+                LiquidGlassIconButton(
+                    onClick = onBack,
+                    icon = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = "Back"
+                )
                 Text(
                     text = "Settings",
                     style = MaterialTheme.typography.headlineMedium,
@@ -233,7 +233,7 @@ fun SettingsScreen(
 
                     SettingsSwitchRow(
                         title = "Floating Capture Pill",
-                        subtitle = "Draggable translucent capture button over other apps",
+                        subtitle = "Draggable translucent glass capture button over other apps",
                         checked = settings.floatingPillEnabled,
                         onCheckedChange = { v -> onUpdateSettings { it.copy(floatingPillEnabled = v) } }
                     )
@@ -290,15 +290,16 @@ fun SettingsScreen(
                     )
 
                     if (uiState.accessibilityConnected) {
-                        Button(
+                        LiquidGlassButton(
                             onClick = { CaptureBridge.requestCapture("settings_preview") },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = colors.surfaceElevated,
-                                contentColor = colors.accentPrimary
-                            ),
+                            filled = false,
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Preview System Capture Animation")
+                            Text(
+                                text = "Preview System Capture Animation",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = colors.accentPrimary
+                            )
                         }
                     }
                 }
@@ -332,7 +333,7 @@ fun SettingsScreen(
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         SettingsSwitchRow(
                             title = "Material You Dynamic Colors",
-                            subtitle = "Blend system wallpaper palette into Memo surfaces",
+                            subtitle = "Blend system wallpaper palette into Liquid Glass surfaces",
                             checked = settings.useDynamicColor,
                             onCheckedChange = { v -> onUpdateSettings { it.copy(useDynamicColor = v) } }
                         )
@@ -345,6 +346,8 @@ fun SettingsScreen(
         item {
             SectionTitle("Offline AI Intelligence")
             MemoGlassSurface(
+                elevated = true,
+                accentTint = colors.auroraMint,
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(MemoShapes.card)
@@ -410,7 +413,7 @@ fun SettingsScreen(
                         subtitle = "Import memories from a previously exported Memo archive",
                         onClick = { importLauncher.launch(arrayOf("application/json")) }
                     )
-                    val mb = String.format("%.1f MB", uiState.storageUsageBytes / (1024f * 1024f))
+                    val mb = String.format(Locale.US, "%.1f MB", uiState.storageUsageBytes / (1024f * 1024f))
                     SettingsActionRow(
                         icon = Icons.Rounded.DeleteForever,
                         title = "Local Storage Used: $mb",
@@ -496,28 +499,28 @@ fun SettingsScreen(
     }
 
     if (showClearConfirmDialog) {
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showClearConfirmDialog = false },
-            containerColor = colors.surface,
             title = { Text("Clear all local memories?") },
             text = { Text("This permanently removes all saved screenshots, OCR text, collections contents, and thumbnails from this device.") },
             confirmButton = {
-                Button(
+                LiquidGlassButton(
                     onClick = {
                         onClearAllData()
                         showClearConfirmDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = colors.danger)
-                ) { Text("Delete Permanently") }
+                    accent = colors.danger
+                ) {
+                    Text("Delete Permanently", style = MaterialTheme.typography.labelLarge, color = colors.textPrimary)
+                }
             },
             dismissButton = { TextButton(onClick = { showClearConfirmDialog = false }) { Text("Cancel") } }
         )
     }
 
     if (showLicensesDialog) {
-        AlertDialog(
+        LiquidGlassDialog(
             onDismissRequest = { showLicensesDialog = false },
-            containerColor = colors.surface,
             title = { Text("Licenses & Privacy") },
             text = {
                 Text(
@@ -558,11 +561,7 @@ fun AccessibilityOnboardingSheet(
     onDismiss: () -> Unit
 ) {
     val colors = LocalMemoColors.current
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        shape = MemoShapes.sheet
-    ) {
+    LiquidGlassBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -589,15 +588,15 @@ fun AccessibilityOnboardingSheet(
                 color = colors.textSecondary
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Button(
+            LiquidGlassButton(
                 onClick = onOpenSystemSettings,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.accentPrimary,
-                    contentColor = colors.onAccentPrimary
-                ),
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text(if (isConnected) "Manage in Android Accessibility Settings" else "Open Accessibility Settings")
+                Text(
+                    text = if (isConnected) "Manage in Android Accessibility Settings" else "Open Accessibility Settings",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = colors.onAccentPrimary
+                )
             }
         }
     }
@@ -614,11 +613,7 @@ private fun ModelManagerSheet(
     onDismiss: () -> Unit
 ) {
     val colors = LocalMemoColors.current
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        shape = MemoShapes.sheet
-    ) {
+    LiquidGlassBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -660,13 +655,15 @@ private fun ModelManagerSheet(
 
                         when (item.state) {
                             ModelInstallState.NOT_INSTALLED -> {
-                                Button(
-                                    onClick = { onDownload(spec.id) },
-                                    colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary, contentColor = colors.onAccentPrimary)
-                                ) {
-                                    Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                                LiquidGlassButton(onClick = { onDownload(spec.id) }) {
+                                    Icon(
+                                        Icons.Rounded.Download,
+                                        contentDescription = null,
+                                        tint = colors.onAccentPrimary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Download")
+                                    Text("Download", style = MaterialTheme.typography.labelLarge, color = colors.onAccentPrimary)
                                 }
                             }
                             ModelInstallState.DOWNLOADING -> {
@@ -695,16 +692,23 @@ private fun ModelManagerSheet(
                                 ) {
                                     val active = (spec.kind == LocalModelKind.TEXT_GENERATION && settings.activeLlmModelId == spec.id) ||
                                         (spec.kind == LocalModelKind.EMBEDDING && settings.activeEmbeddingModelId == spec.id)
-                                    Button(
+                                    LiquidGlassButton(
                                         onClick = { onSelectActive(spec) },
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (active) colors.success else colors.surface,
-                                            contentColor = if (active) colors.onAccentPrimary else colors.textPrimary
-                                        )
+                                        accent = if (active) colors.success else colors.accentPrimary,
+                                        filled = active
                                     ) {
-                                        Icon(Icons.Rounded.CheckCircle, contentDescription = null, modifier = Modifier.size(16.dp))
+                                        Icon(
+                                            Icons.Rounded.CheckCircle,
+                                            contentDescription = null,
+                                            tint = if (active) colors.onAccentPrimary else colors.textPrimary,
+                                            modifier = Modifier.size(16.dp)
+                                        )
                                         Spacer(modifier = Modifier.width(6.dp))
-                                        Text(if (active) "Active" else "Use Model")
+                                        Text(
+                                            text = if (active) "Active" else "Use Model",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = if (active) colors.onAccentPrimary else colors.textPrimary
+                                        )
                                     }
                                     TextButton(onClick = { onDelete(spec.id) }) {
                                         Text("Delete", color = colors.danger)
@@ -734,11 +738,7 @@ fun UpdateAvailabilitySheet(
     val colors = LocalMemoColors.current
     val context = LocalContext.current
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        shape = MemoShapes.sheet
-    ) {
+    LiquidGlassBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -751,19 +751,21 @@ fun UpdateAvailabilitySheet(
                     val m = state.metadata
                     Text("Memo v${m.versionName} Available", style = MaterialTheme.typography.headlineMedium, color = colors.textPrimary)
                     Text(
-                        "Build ${m.versionCode} · ${String.format("%.1f MB", m.apkSizeBytes / (1024f * 1024f))}",
+                        "Build ${m.versionCode} · ${String.format(Locale.US, "%.1f MB", m.apkSizeBytes / (1024f * 1024f))}",
                         style = MaterialTheme.typography.labelMedium,
                         color = colors.auroraMint
                     )
                     if (m.releaseNotes.isNotBlank()) {
                         Text(m.releaseNotes, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
                         TextButton(onClick = onDismiss) { Text("Later") }
-                        Button(
-                            onClick = { onStartDownload(m) },
-                            colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary, contentColor = colors.onAccentPrimary)
-                        ) { Text("Download & Verify APK") }
+                        LiquidGlassButton(onClick = { onStartDownload(m) }) {
+                            Text("Download & Verify APK", style = MaterialTheme.typography.labelLarge, color = colors.onAccentPrimary)
+                        }
                     }
                 }
                 is UpdateUiState.Downloading -> {
@@ -789,7 +791,7 @@ fun UpdateAvailabilitySheet(
                 is UpdateUiState.ReadyToInstall -> {
                     Text("Ready to Install v${state.metadata.versionName}", style = MaterialTheme.typography.titleLarge, color = colors.success)
                     Text("SHA-256 and package signature verified.", style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
-                    Button(
+                    LiquidGlassButton(
                         onClick = {
                             if (!updateManager.canRequestPackageInstalls()) {
                                 context.startActivity(updateManager.createUnknownSourcesPermissionIntent())
@@ -797,12 +799,13 @@ fun UpdateAvailabilitySheet(
                                 context.startActivity(updateManager.createInstallApkIntent(state.apkFile))
                             }
                         },
-                        colors = ButtonDefaults.buttonColors(containerColor = colors.accentPrimary, contentColor = colors.onAccentPrimary),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            if (updateManager.canRequestPackageInstalls()) "Install Update"
-                            else "Allow App Installs from Memo"
+                            text = if (updateManager.canRequestPackageInstalls()) "Install Update"
+                            else "Allow App Installs from Memo",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onAccentPrimary
                         )
                     }
                 }
@@ -810,7 +813,9 @@ fun UpdateAvailabilitySheet(
                     Text("Update Error", style = MaterialTheme.typography.titleLarge, color = colors.danger)
                     Text(state.message, style = MaterialTheme.typography.bodyMedium, color = colors.textSecondary)
                     state.metadata?.let { meta ->
-                        Button(onClick = { onStartDownload(meta) }) { Text("Retry Download") }
+                        LiquidGlassButton(onClick = { onStartDownload(meta) }) {
+                            Text("Retry Download", style = MaterialTheme.typography.labelLarge, color = colors.onAccentPrimary)
+                        }
                     }
                 }
                 else -> Unit
@@ -834,9 +839,8 @@ private fun AppExclusionsDialog(
             .sortedBy { it.second.lowercase() }
     }
 
-    AlertDialog(
+    LiquidGlassDialog(
         onDismissRequest = onDismiss,
-        containerColor = colors.surface,
         title = { Text("Excluded Apps") },
         text = {
             LazyColumn(modifier = Modifier.height(340.dp)) {
@@ -951,7 +955,8 @@ private fun LabeledSlider(
             valueRange = valueRange,
             colors = SliderDefaults.colors(
                 thumbColor = colors.accentPrimary,
-                activeTrackColor = colors.accentPrimary
+                activeTrackColor = colors.accentPrimary,
+                inactiveTrackColor = colors.surfaceElevated
             )
         )
     }

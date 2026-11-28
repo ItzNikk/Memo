@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -71,8 +72,10 @@ import com.itznikk.memo.capture.CaptureBridge
 import com.itznikk.memo.capture.MemoQuickSettingsTileService
 import com.itznikk.memo.ui.MemoViewModel
 import com.itznikk.memo.ui.UiFeedback
+import com.itznikk.memo.ui.components.LiquidGlassButton
 import com.itznikk.memo.ui.components.MemoAuroraBackdrop
 import com.itznikk.memo.ui.components.MemoFloatingBottomBar
+import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.NavDestinationItem
 import com.itznikk.memo.ui.screens.AccessibilityOnboardingSheet
 import com.itznikk.memo.ui.screens.AskAiScreen
@@ -83,6 +86,8 @@ import com.itznikk.memo.ui.screens.SearchScreen
 import com.itznikk.memo.ui.screens.SettingsScreen
 import com.itznikk.memo.ui.theme.LocalMemoColors
 import com.itznikk.memo.ui.theme.MemoMotion
+import com.itznikk.memo.ui.theme.MemoShapes
+import com.itznikk.memo.ui.theme.MemoSpacing
 import com.itznikk.memo.ui.theme.MemoTheme
 
 private object MemoRoutes {
@@ -259,7 +264,17 @@ private fun MemoRootShell(
 
         Scaffold(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState) { data ->
+                    Snackbar(
+                        snackbarData = data,
+                        shape = MemoShapes.pill,
+                        containerColor = colors.glassSheet,
+                        contentColor = colors.textPrimary,
+                        actionColor = colors.accentPrimary
+                    )
+                }
+            },
             bottomBar = {
                 if (!isExpandedLayout && !showSettings && uiState.activeMemory == null) {
                     MemoFloatingBottomBar(
@@ -270,13 +285,13 @@ private fun MemoRootShell(
                 }
             }
         ) { innerPadding ->
-            val bottomPad = if (!isExpandedLayout && !showSettings && uiState.activeMemory == null) 86.dp else innerPadding.calculateBottomPadding()
+            val bottomPad = if (!isExpandedLayout && !showSettings && uiState.activeMemory == null) 90.dp else innerPadding.calculateBottomPadding()
 
             Row(modifier = Modifier.fillMaxSize()) {
                 // NavigationRail on Tablets, Foldables & Desktop/Landscape
                 if (isExpandedLayout && !showSettings) {
                     NavigationRail(
-                        containerColor = colors.surface.copy(alpha = 0.85f),
+                        containerColor = colors.surfaceGlass,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding()
                     ) {
                         Spacer(modifier = Modifier.height(12.dp))
@@ -454,28 +469,36 @@ private fun BiometricLockGate(onRetry: () -> Unit) {
             .background(colors.canvas),
         contentAlignment = Alignment.Center
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = Icons.Rounded.Fingerprint,
-                contentDescription = null,
-                tint = colors.accentPrimary,
-                modifier = Modifier.size(56.dp)
-            )
-            Spacer(modifier = Modifier.height(16.dp))
-            Text(
-                text = "Memo Mind Space Locked",
-                style = MaterialTheme.typography.headlineMedium,
-                color = colors.textPrimary
-            )
-            Spacer(modifier = Modifier.height(14.dp))
-            Button(
-                onClick = onRetry,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = colors.accentPrimary,
-                    contentColor = colors.onAccentPrimary
-                )
+        MemoAuroraBackdrop()
+        MemoGlassSurface(
+            elevated = true,
+            accentTint = colors.auroraMint,
+            modifier = Modifier.padding(MemoSpacing.xl)
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.padding(horizontal = MemoSpacing.xl, vertical = MemoSpacing.xl)
             ) {
-                Text("Unlock")
+                Icon(
+                    imageVector = Icons.Rounded.Fingerprint,
+                    contentDescription = null,
+                    tint = colors.accentPrimary,
+                    modifier = Modifier.size(56.dp)
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                Text(
+                    text = "Memo Mind Space Locked",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = colors.textPrimary
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+                LiquidGlassButton(onClick = onRetry) {
+                    Text(
+                        text = "Unlock",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onAccentPrimary
+                    )
+                }
             }
         }
     }

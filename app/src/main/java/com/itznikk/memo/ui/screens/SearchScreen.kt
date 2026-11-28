@@ -1,18 +1,14 @@
 package com.itznikk.memo.ui.screens
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -26,12 +22,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
@@ -42,6 +35,7 @@ import com.itznikk.memo.domain.model.MemoryItem
 import com.itznikk.memo.domain.model.MemoryType
 import com.itznikk.memo.domain.model.SearchFilter
 import com.itznikk.memo.ui.MemoMainUiState
+import com.itznikk.memo.ui.components.LiquidGlassTextField
 import com.itznikk.memo.ui.components.MemoEmptyState
 import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.MemoTagChip
@@ -92,17 +86,17 @@ fun SearchScreen(
                 color = colors.textPrimary
             )
             Spacer(modifier = Modifier.height(10.dp))
-            OutlinedTextField(
+            LiquidGlassTextField(
                 value = filter.query,
                 onValueChange = onQueryChange,
-                placeholder = { Text("Search naturally: \"article saved last week\"...") },
+                placeholder = "Search naturally: \"article saved last week\"...",
                 leadingIcon = {
                     Icon(Icons.Rounded.Search, contentDescription = null, tint = colors.accentPrimary)
                 },
                 trailingIcon = {
                     if (filter.query.isNotEmpty()) {
                         IconButton(onClick = { onQueryChange("") }) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Clear search")
+                            Icon(Icons.Rounded.Close, contentDescription = "Clear search", tint = colors.textSecondary)
                         }
                     }
                 },
@@ -110,12 +104,6 @@ fun SearchScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
                 shape = MemoShapes.pill,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = colors.surface,
-                    unfocusedContainerColor = colors.surface,
-                    focusedBorderColor = colors.accentPrimary,
-                    unfocusedBorderColor = colors.hairline
-                ),
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -124,16 +112,15 @@ fun SearchScreen(
                 LinearProgressIndicator(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(2.dp)
+                        .height(2.5.dp)
                         .clip(MemoShapes.pill),
                     color = colors.auroraMint,
-                    trackColor = colors.surfaceElevated
+                    trackColor = colors.surfaceElevated.copy(alpha = 0.5f)
                 )
             }
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Type & favorite filters
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     MemoTagChip(
@@ -219,16 +206,19 @@ fun SearchScreen(
                 }
             } else {
                 items(uiState.searchResults, key = { it.memory.id }) { result ->
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (filter.query.isNotBlank()) {
                             MemoGlassSurface(
                                 elevated = true,
                                 shape = MemoShapes.compact,
+                                accentTint = colors.auroraMint,
+                                borderColor = colors.auroraMint.copy(alpha = 0.45f),
                                 modifier = Modifier
                                     .fillMaxWidth()
+                                    .clip(MemoShapes.compact)
                                     .clickable { onOpenMemory(result.memory.id) }
                             ) {
-                                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+                                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp)) {
                                     Text(
                                         text = result.matchReason,
                                         style = MaterialTheme.typography.labelSmall,

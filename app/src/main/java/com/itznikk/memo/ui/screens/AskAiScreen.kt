@@ -1,10 +1,7 @@
 package com.itznikk.memo.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,12 +24,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.StopCircle
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -53,6 +44,8 @@ import com.itznikk.memo.domain.model.ChatRole
 import com.itznikk.memo.domain.model.MemoryItem
 import com.itznikk.memo.domain.model.ModelInstallState
 import com.itznikk.memo.ui.MemoMainUiState
+import com.itznikk.memo.ui.components.LiquidGlassIconButton
+import com.itznikk.memo.ui.components.LiquidGlassTextField
 import com.itznikk.memo.ui.components.MemoEmptyState
 import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.MemoTagChip
@@ -129,14 +122,19 @@ fun AskAiScreen(
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Row {
-                IconButton(onClick = onOpenModelManager) {
-                    Icon(Icons.Rounded.Tune, contentDescription = "AI Models", tint = colors.textPrimary)
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                LiquidGlassIconButton(
+                    onClick = onOpenModelManager,
+                    icon = Icons.Rounded.Tune,
+                    contentDescription = "AI Models"
+                )
                 if (uiState.chatMessages.isNotEmpty()) {
-                    IconButton(onClick = onClearChat) {
-                        Icon(Icons.Rounded.DeleteSweep, contentDescription = "Clear conversation", tint = colors.textSecondary)
-                    }
+                    LiquidGlassIconButton(
+                        onClick = onClearChat,
+                        icon = Icons.Rounded.DeleteSweep,
+                        contentDescription = "Clear conversation",
+                        tint = colors.textSecondary
+                    )
                 }
             }
         }
@@ -202,18 +200,18 @@ fun AskAiScreen(
             }
         }
 
-        // Input bar
+        // Floating Liquid Glass composer bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = MemoSpacing.md, vertical = MemoSpacing.xs),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            OutlinedTextField(
+            LiquidGlassTextField(
                 value = prompt,
                 onValueChange = { prompt = it },
-                placeholder = { Text("Ask about saved info...") },
+                placeholder = "Ask about saved info...",
                 maxLines = 3,
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                 keyboardActions = KeyboardActions(
@@ -225,48 +223,32 @@ fun AskAiScreen(
                     }
                 ),
                 shape = MemoShapes.card,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedContainerColor = colors.surface,
-                    unfocusedContainerColor = colors.surface,
-                    focusedBorderColor = colors.accentPrimary,
-                    unfocusedBorderColor = colors.hairline
-                ),
                 modifier = Modifier.weight(1f)
             )
 
             if (uiState.streamingAnswer.isGenerating) {
-                Surface(
-                    shape = MemoShapes.pill,
-                    color = colors.danger.copy(alpha = 0.16f),
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(MemoShapes.pill)
-                        .clickable(onClick = onCancelInference)
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.StopCircle, contentDescription = "Stop", tint = colors.danger)
-                    }
-                }
+                LiquidGlassIconButton(
+                    onClick = onCancelInference,
+                    icon = Icons.Rounded.StopCircle,
+                    contentDescription = "Stop",
+                    tint = colors.danger,
+                    accent = colors.danger,
+                    size = 48.dp
+                )
             } else {
-                Surface(
-                    shape = MemoShapes.pill,
-                    color = if (prompt.isNotBlank()) colors.accentPrimary else colors.surfaceElevated,
-                    modifier = Modifier
-                        .size(48.dp)
-                        .clip(MemoShapes.pill)
-                        .clickable(enabled = prompt.isNotBlank()) {
+                LiquidGlassIconButton(
+                    onClick = {
+                        if (prompt.isNotBlank()) {
                             onAskQuestion(prompt)
                             prompt = ""
                         }
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            Icons.AutoMirrored.Rounded.Send,
-                            contentDescription = "Ask",
-                            tint = if (prompt.isNotBlank()) colors.onAccentPrimary else colors.textMuted
-                        )
-                    }
-                }
+                    },
+                    icon = Icons.AutoMirrored.Rounded.Send,
+                    contentDescription = "Ask",
+                    tint = if (prompt.isNotBlank()) colors.accentPrimary else colors.textMuted,
+                    accent = if (prompt.isNotBlank()) colors.accentPrimary else null,
+                    size = 48.dp
+                )
             }
         }
     }
@@ -285,13 +267,11 @@ private fun ChatBubble(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (isUser) Alignment.End else Alignment.Start
     ) {
-        Surface(
+        MemoGlassSurface(
             shape = MemoShapes.card,
-            color = if (isUser) colors.accentPrimary.copy(alpha = 0.16f) else colors.surface,
-            border = BorderStroke(
-                0.8.dp,
-                if (isUser) colors.accentPrimary.copy(alpha = 0.35f) else colors.hairline
-            ),
+            elevated = isUser,
+            accentTint = if (isUser) colors.accentPrimary else colors.auroraBlue,
+            borderColor = if (isUser) colors.accentPrimary.copy(alpha = 0.55f) else null,
             modifier = Modifier.fillMaxWidth(if (isUser) 0.84f else 0.96f)
         ) {
             Column(modifier = Modifier.padding(MemoSpacing.md)) {
@@ -318,12 +298,13 @@ private fun ChatBubble(
                     MemoGlassSurface(
                         elevated = true,
                         shape = MemoShapes.compact,
+                        accentTint = colors.auroraBlue,
                         modifier = Modifier
                             .width(210.dp)
                             .clip(MemoShapes.compact)
                             .clickable { onOpenMemory(mem.id) }
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
+                        Column(modifier = Modifier.padding(11.dp)) {
                             Text(
                                 text = mem.sourceAppName.ifBlank { mem.memoryType.label },
                                 style = MaterialTheme.typography.labelSmall,

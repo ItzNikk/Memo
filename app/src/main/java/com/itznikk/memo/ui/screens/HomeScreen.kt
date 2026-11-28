@@ -3,10 +3,6 @@ package com.itznikk.memo.ui.screens
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,14 +34,8 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -62,6 +52,10 @@ import com.itznikk.memo.capture.CaptureBridge
 import com.itznikk.memo.domain.model.MemoryCollection
 import com.itznikk.memo.domain.model.MemoryItem
 import com.itznikk.memo.ui.MemoMainUiState
+import com.itznikk.memo.ui.components.LiquidGlassBottomSheet
+import com.itznikk.memo.ui.components.LiquidGlassButton
+import com.itznikk.memo.ui.components.LiquidGlassIconButton
+import com.itznikk.memo.ui.components.LiquidGlassTextField
 import com.itznikk.memo.ui.components.MemoEmptyState
 import com.itznikk.memo.ui.components.MemoGlassSurface
 import com.itznikk.memo.ui.components.MemoTagChip
@@ -154,21 +148,17 @@ fun HomeScreen(
                         }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        IconButton(onClick = onOpenSearch) {
-                            Icon(
-                                imageVector = Icons.Rounded.Search,
-                                contentDescription = "Search memories",
-                                tint = colors.textPrimary
-                            )
-                        }
-                        IconButton(onClick = onOpenSettings) {
-                            Icon(
-                                imageVector = Icons.Rounded.Settings,
-                                contentDescription = "Settings",
-                                tint = colors.textPrimary
-                            )
-                        }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LiquidGlassIconButton(
+                            onClick = onOpenSearch,
+                            icon = Icons.Rounded.Search,
+                            contentDescription = "Search memories"
+                        )
+                        LiquidGlassIconButton(
+                            onClick = onOpenSettings,
+                            icon = Icons.Rounded.Settings,
+                            contentDescription = "Settings"
+                        )
                     }
                 }
             }
@@ -177,7 +167,9 @@ fun HomeScreen(
             if (!uiState.accessibilityConnected) {
                 item(span = { GridItemSpan(columns) }) {
                     MemoGlassSurface(
-                        borderColor = colors.auroraMint.copy(alpha = 0.35f),
+                        elevated = true,
+                        borderColor = colors.auroraMint.copy(alpha = 0.55f),
+                        accentTint = colors.auroraMint,
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(MemoShapes.card)
@@ -204,15 +196,11 @@ fun HomeScreen(
                                 )
                             }
                             Spacer(modifier = Modifier.width(12.dp))
-                            Surface(
-                                shape = MemoShapes.pill,
-                                color = colors.accentPrimary
-                            ) {
+                            LiquidGlassButton(onClick = onOpenAccessibilityGuide) {
                                 Text(
                                     text = "Set up",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = colors.onAccentPrimary,
-                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                    color = colors.onAccentPrimary
                                 )
                             }
                         }
@@ -295,32 +283,49 @@ fun HomeScreen(
                 item(span = { GridItemSpan(columns) }) {
                     MemoGlassSurface(
                         elevated = true,
-                        borderColor = colors.accentPrimary.copy(alpha = 0.45f)
+                        borderColor = colors.accentPrimary.copy(alpha = 0.60f),
+                        accentTint = colors.accentPrimary
                     ) {
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 8.dp),
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                IconButton(onClick = onClearSelection) {
-                                    Icon(Icons.Rounded.Close, contentDescription = "Clear selection", tint = colors.textPrimary)
-                                }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                LiquidGlassIconButton(
+                                    onClick = onClearSelection,
+                                    icon = Icons.Rounded.Close,
+                                    contentDescription = "Clear selection",
+                                    size = 36.dp
+                                )
                                 Text(
                                     text = "${uiState.selectedMemoryIds.size} selected",
                                     style = MaterialTheme.typography.titleMedium,
                                     color = colors.textPrimary
                                 )
                             }
-                            Row {
-                                IconButton(onClick = { showMoveCollectionSheet = true }) {
-                                    Icon(Icons.Rounded.DriveFileMove, contentDescription = "Move to collection", tint = colors.auroraBlue)
-                                }
-                                IconButton(onClick = onDeleteSelected) {
-                                    Icon(Icons.Rounded.DeleteOutline, contentDescription = "Delete selected", tint = colors.danger)
-                                }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                LiquidGlassIconButton(
+                                    onClick = { showMoveCollectionSheet = true },
+                                    icon = Icons.Rounded.DriveFileMove,
+                                    contentDescription = "Move to collection",
+                                    tint = colors.auroraBlue,
+                                    accent = colors.auroraBlue,
+                                    size = 38.dp
+                                )
+                                LiquidGlassIconButton(
+                                    onClick = onDeleteSelected,
+                                    icon = Icons.Rounded.DeleteOutline,
+                                    contentDescription = "Delete selected",
+                                    tint = colors.danger,
+                                    accent = colors.danger,
+                                    size = 38.dp
+                                )
                             }
                         }
                     }
@@ -395,10 +400,11 @@ private fun QuickActionPill(
     onClick: () -> Unit
 ) {
     val colors = LocalMemoColors.current
-    Surface(
+    MemoGlassSurface(
         shape = MemoShapes.pill,
-        color = colors.surfaceElevated,
-        border = BorderStroke(0.8.dp, accent.copy(alpha = 0.35f)),
+        elevated = true,
+        borderColor = accent.copy(alpha = 0.55f),
+        accentTint = accent,
         modifier = Modifier
             .clip(MemoShapes.pill)
             .clickable(onClick = onClick)
@@ -433,11 +439,7 @@ fun QuickNoteBottomSheet(
     var title by remember { mutableStateOf("") }
     var body by remember { mutableStateOf("") }
 
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        shape = MemoShapes.sheet
-    ) {
+    LiquidGlassBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -456,18 +458,18 @@ fun QuickNoteBottomSheet(
                 color = colors.textSecondary
             )
             Spacer(modifier = Modifier.height(MemoSpacing.md))
-            OutlinedTextField(
+            LiquidGlassTextField(
                 value = title,
                 onValueChange = { title = it },
-                label = { Text("Title (optional — auto-generated if blank)") },
+                label = "Title (optional — auto-generated if blank)",
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(MemoSpacing.sm))
-            OutlinedTextField(
+            LiquidGlassTextField(
                 value = body,
                 onValueChange = { body = it },
-                label = { Text("Paste text, link, idea, or reminder") },
+                label = "Paste text, link, idea, or reminder",
                 minLines = 4,
                 maxLines = 8,
                 modifier = Modifier.fillMaxWidth()
@@ -475,23 +477,29 @@ fun QuickNoteBottomSheet(
             Spacer(modifier = Modifier.height(MemoSpacing.md))
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text("Cancel")
+                    Text("Cancel", color = colors.textSecondary)
                 }
                 Spacer(modifier = Modifier.width(8.dp))
-                Button(
+                LiquidGlassButton(
                     onClick = { onSave(title, body) },
-                    enabled = body.isNotBlank(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = colors.accentPrimary,
-                        contentColor = colors.onAccentPrimary
-                    )
+                    enabled = body.isNotBlank()
                 ) {
-                    Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = null,
+                        tint = colors.onAccentPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Save Memory")
+                    Text(
+                        text = "Save Memory",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = colors.onAccentPrimary
+                    )
                 }
             }
         }
@@ -505,11 +513,7 @@ fun MoveToCollectionBottomSheet(
     onDismiss: () -> Unit
 ) {
     val colors = LocalMemoColors.current
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        containerColor = colors.surface,
-        shape = MemoShapes.sheet
-    ) {
+    LiquidGlassBottomSheet(onDismissRequest = onDismiss) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -524,16 +528,18 @@ fun MoveToCollectionBottomSheet(
             )
             Spacer(modifier = Modifier.height(4.dp))
             collections.forEach { col ->
-                Surface(
+                MemoGlassSurface(
                     shape = MemoShapes.compact,
-                    color = colors.surfaceElevated,
+                    elevated = true,
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(MemoShapes.compact)
                         .clickable { onSelectCollection(col.id) }
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -544,11 +550,7 @@ fun MoveToCollectionBottomSheet(
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
-                        Text(
-                            text = "${col.memoryCount}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = colors.textSecondary
-                        )
+                        MemoTagChip(label = "${col.memoryCount}")
                     }
                 }
             }
